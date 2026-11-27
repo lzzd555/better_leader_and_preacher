@@ -75,8 +75,11 @@ namespace BLAP
             var current = RoleHelper.EmulatedRole(pawn);
             int totalRoles = pawn.Ideo?.RolesListForReading?.Count ?? 0;
             var specialists = RoleHelper.AllSpecialistRoles(pawn);
-            Log.Message($"[BetterLeaderAndPreacher] 兼任菜单：文化职位共 {totalRoles} 个，专家职位 {specialists.Count} 个" +
-                        $"（激活 {specialists.Count(r => r.Active)}，当前兼任：{current?.def.defName ?? "无"}）");
+            if (BetterLeaderAndPreacherMod.DebugLoggingEnabled)
+            {
+                Log.Message($"[BetterLeaderAndPreacher] 兼任菜单：文化职位共 {totalRoles} 个，专家职位 {specialists.Count} 个" +
+                            $"（激活 {specialists.Count(r => r.Active)}，当前兼任：{current?.def.defName ?? "无"}）");
+            }
             foreach (var role in specialists)
             {
                 var captured = role;

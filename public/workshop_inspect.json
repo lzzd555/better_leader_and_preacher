@@ -1,0 +1,29 @@
+{
+  "itemId": 3825861729,
+  "workshopUrl": "https://steamcommunity.com/sharedfiles/filedetails/?id=3825861729",
+  "owned": true,
+  "visibility": "public",
+  "previewUrl": "https://images.steamusercontent.com/ugc/13957254712565031612/69C8E858E4AC6926796B8384AF80CF10CFAC0F07/",
+  "screenshots": [
+    "https://images.steamusercontent.com/ugc/9461424446145264236/9919E725793796C72DDFF98ACDC8023606CCCFB4/",
+    "https://images.steamusercontent.com/ugc/10365132459866012580/31440441A9FAD27A6D854B255C42434B2E1D0C13/"
+  ],
+  "dependencies": {
+    "items": [
+      2009463077
+    ],
+    "apps": [
+      1392840
+    ]
+  },
+  "pages": {
+    "english": {
+      "title": "Better Leader and Moral Guide",
+      "description": "Translation By LLM\r\n==================================================================\r\nPuts the leader and moral guide back in their \"step up when it matters\" role. Requires Ideology and Harmony. RimWorld 1.7 only.\r\n\r\n[Moral Guide]\r\n\r\nExpectations offset -2: no longer demands privileges — expectations drop by two tiers instead (floored at the lowest tier).\r\nConversion power x300% (vanilla is x200%, boosted by another 50%); ideoligion spread chance x150% (more active proselytizing to followers of other ideoligions).\r\nCertainty loss factor x50%: loses only half as much certainty when others try to convert them.\r\nSocial impact x150%.\r\n[Leader]\r\n\r\nExpectations offset -2.\r\nPain offset -10% (subtractive, floored at 0); incoming damage x80%.\r\nSpecialist emulation (a command button, not an ability): choose one role from your ideoligion to emulate (modded roles from VIE, AlphaMemes, etc. included) and gain its stat bonuses and abilities. Vanilla role requirements still apply (e.g. Shooting 6); unmet requirements are grayed out with the reason shown. Any change (switching or dropping the emulation) has a 7-day cooldown (a one-click reset button is available in dev mode).\r\nBy default, emulation also inherits the role's disabled work (e.g. the medical specialist refusing violence); this can be turned off in mod settings. Apparel requirements are never inherited, and no role slot is occupied.\r\nEvery emulation bonus appears in the stat breakdown tooltip and in the emulation marker's hover details, formatted the same way as vanilla role bonuses.\r\n\r\nNote: This mod was built with the assistance of an LLM. I supervised the design and the code and ran my own testing, but as I have no prior Harmony experience I cannot guarantee it is completely bug-free. If you find any bugs, please report them and I will fix them promptly.\r\n\r\nCoding assistance: GLM-5.3 Cover art: Nano Banana 2"
+    },
+    "schinese": {
+      "title": "更好的领袖和传道者",
+      "description": "让领袖与传道者回归\"危急时刻挺身而出\"的定位。需要 Ideology 与 Harmony，仅支持 1.7。\r\n\r\n【传道者（道德导师）】\r\n- 期望偏移 -2：不再要求特权，期望反而降低两级（受最低档限制）\r\n- 教化能力 x300%（原版 x200% 再强化 50%），文化传播系数 x150%（主动向异文化者传教更积极）\r\n- 文化动摇系数 x50%：被他人传教时，自身文化认可度流失减半\r\n- 社交效果 x150%\r\n\r\n【领袖】\r\n- 期望偏移 -2\r\n- 疼痛偏移 -10%（减法、封底 0），受到伤害 x80%\r\n- 兼任专家（命令按钮，非技能）：选择本文化形态的一个职位进行兼任（含 VIE、AlphaMemes 等模组职位），获得其数值补正与能力；遵循原版职位要求（如射击 6 级），未达标灰显并标注原因；切换或改为无兼任有 7 天冷却（开发模式附带一键重置按钮）\r\n- 兼任默认同时继承专家的工作禁用（如医疗专家拒绝暴力），可在模组设置中关闭；不继承着装要求，不占用职位名额\r\n\r\n兼任的每一项加成都会显示在属性分解提示与兼任标记的悬停明细中，与原版角色加成同格式。\r\n\r\n注意：该模组的制作使用了LLM，虽然我已经监视过设计方案和代码，也做过了相应的测试，但是毕竟没有harmony相关的项目经验，无法保证完全没有bug，如果有bug可以积极反馈给我。\r\n代码辅助：GLM-5.3\r\n封面制作：Nano Banana 2\r\n"
+    }
+  }
+}

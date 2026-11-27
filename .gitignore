@@ -10,6 +10,9 @@ Source/obj/
 *.user
 *.suo
 
+# 本地暂存与发行记录
+.local/
+
 # 系统
 Thumbs.db
 .DS_Store

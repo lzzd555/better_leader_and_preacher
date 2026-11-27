@@ -1,0 +1,21 @@
+Translation By LLM
+==================================================================
+Puts the leader and moral guide back in their "step up when it matters" role. Requires Ideology and Harmony. RimWorld 1.7 only.
+
+[Moral Guide]
+
+Expectations offset -2: no longer demands privileges — expectations drop by two tiers instead (floored at the lowest tier).
+Conversion power x300% (vanilla is x200%, boosted by another 50%); ideoligion spread chance x150% (more active proselytizing to followers of other ideoligions).
+Certainty loss factor x50%: loses only half as much certainty when others try to convert them.
+Social impact x150%.
+[Leader]
+
+Expectations offset -2.
+Pain offset -10% (subtractive, floored at 0); incoming damage x80%.
+Specialist emulation (a command button, not an ability): choose one role from your ideoligion to emulate (modded roles from VIE, AlphaMemes, etc. included) and gain its stat bonuses and abilities. Vanilla role requirements still apply (e.g. Shooting 6); unmet requirements are grayed out with the reason shown. Any change (switching or dropping the emulation) has a 7-day cooldown (a one-click reset button is available in dev mode).
+By default, emulation also inherits the role's disabled work (e.g. the medical specialist refusing violence); this can be turned off in mod settings. Apparel requirements are never inherited, and no role slot is occupied.
+Every emulation bonus appears in the stat breakdown tooltip and in the emulation marker's hover details, formatted the same way as vanilla role bonuses.
+
+Note: This mod was built with the assistance of an LLM. I supervised the design and the code and ran my own testing, but as I have no prior Harmony experience I cannot guarantee it is completely bug-free. If you find any bugs, please report them and I will fix them promptly.
+
+Coding assistance: GLM-5.3 Cover art: Nano Banana 2

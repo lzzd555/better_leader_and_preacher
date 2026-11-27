@@ -12,6 +12,8 @@ namespace BLAP
     {
         public static BLAPModSettings Settings;
 
+        public static bool DebugLoggingEnabled => Settings != null && Settings.enableDebugLogging;
+
         public BetterLeaderAndPreacherMod(ModContentPack content) : base(content)
         {
             Settings = GetSettings<BLAPModSettings>();
@@ -63,5 +65,14 @@ namespace BLAP
         public const float LeaderPainOffset = 0.1f;   // 疼痛偏移 -10%（减法，封底 0）
         public const float LeaderDamageFactor = 0.8f;
         public const int EmulationCooldownTicks = 420000; // 7 游戏日
+    }
+
+    /// <summary>在新建或加载游戏会话时清空运行时静态缓存，避免跨存档残留。</summary>
+    public class BLAPGameComponent : GameComponent
+    {
+        public BLAPGameComponent(Game game)
+        {
+            RoleHelper.ClearRuntimeCaches();
+        }
     }
 }

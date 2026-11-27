@@ -13,6 +13,33 @@ namespace BLAP
             "IdeoRole_Moralist"
         };
 
+        // 纯内存快速短路索引：只记录当前正在兼任的 pawn.thingIDNumber（通常 0~1 个元素）。
+        // 真实状态仍以 Hediff_SpecialistEmulationMarker 为准；跨存档由 BLAPGameComponent 清零，读档时由 marker PostLoadInit 重建。
+        private static readonly HashSet<int> EmulatingPawnIds = new HashSet<int>();
+
+        public static bool IsTrackedEmulatingPawn(Pawn pawn)
+        {
+            return pawn != null && EmulatingPawnIds.Count > 0 && EmulatingPawnIds.Contains(pawn.thingIDNumber);
+        }
+
+        public static void RegisterEmulatingPawn(Pawn pawn)
+        {
+            if (pawn != null) EmulatingPawnIds.Add(pawn.thingIDNumber);
+        }
+
+        public static void UnregisterEmulatingPawn(Pawn pawn)
+        {
+            if (pawn != null) EmulatingPawnIds.Remove(pawn.thingIDNumber);
+        }
+
+        public static void ClearRuntimeCaches()
+        {
+            EmulatingPawnIds.Clear();
+            Patch_EmulationAbilities.ClearCache();
+            Patch_EmulationStats.ClearLogCache();
+            EmulationWorkBlocker.ClearLogCache();
+        }
+
         public static List<Precept_Role> AssignedRoles(Pawn pawn)
         {
             var result = new List<Precept_Role>();
@@ -57,9 +84,18 @@ namespace BLAP
         /// 很多是 Precept_RoleSingle 单持有者职位，不能按 RoleMulti 过滤。</summary>
         public static Precept_Role EmulatedRole(Pawn pawn)
         {
-            if (!HoldsLeader(pawn)) return null;
+            if (!IsTrackedEmulatingPawn(pawn)) return null;
+            if (!HoldsLeader(pawn))
+            {
+                EmulatingPawnIds.Remove(pawn.thingIDNumber);
+                return null;
+            }
             var marker = EmulationMarker(pawn);
-            if (marker == null || marker.EmulatedRoleDef.NullOrEmpty()) return null;
+            if (marker == null || marker.EmulatedRoleDef.NullOrEmpty())
+            {
+                EmulatingPawnIds.Remove(pawn.thingIDNumber);
+                return null;
+            }
             if (pawn.Ideo == null) return null;
             foreach (var role in pawn.Ideo.RolesListForReading)
             {
@@ -103,6 +139,8 @@ namespace BLAP
             if (role == null)
             {
                 // 取消：只清空兼任对象，保留 hediff；冷却时间戳同样刷新（切换与取消共用计时）
+                UnregisterEmulatingPawn(pawn);
+                Patch_EmulationAbilities.InvalidatePawn(pawn);
                 if (marker == null) return;
                 marker.EmulatedRoleDef = null;
                 marker.lastSetTick = Find.TickManager.TicksGame;
@@ -118,6 +156,8 @@ namespace BLAP
             }
             marker.EmulatedRoleDef = role.def.defName;
             marker.lastSetTick = Find.TickManager.TicksGame;
+            RegisterEmulatingPawn(pawn);
+            Patch_EmulationAbilities.InvalidatePawn(pawn);
             pawn.abilities.Notify_TemporaryAbilitiesChanged();
             pawn.Notify_DisabledWorkTypesChanged();
         }

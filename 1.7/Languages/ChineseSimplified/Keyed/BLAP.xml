@@ -24,6 +24,8 @@
   <RoleRaisedExpectationGracePeriod>{1}后，{0}的期望将发生偏移。</RoleRaisedExpectationGracePeriod>
   <BLAP_SettingsInheritDisabledWork>兼任继承专家的工作禁用</BLAP_SettingsInheritDisabledWork>
   <BLAP_SettingsInheritDisabledWorkTip>开启后，领袖兼任专家职位时同时继承该职位的工作禁用（如医疗专家拒绝暴力、生产专家拒绝种田）。默认开启；关闭则只拿数值与能力，不带限制。</BLAP_SettingsInheritDisabledWorkTip>
+  <BLAP_SettingsDebugLogging>启用调试日志</BLAP_SettingsDebugLogging>
+  <BLAP_SettingsDebugLoggingTip>开启后在日志中输出兼任属性、能力构建、兼任菜单与工作禁用判定等详细诊断信息，仅排查问题时使用。默认关闭。</BLAP_SettingsDebugLoggingTip>
   <BLAP_SettingsNote>兼任入口：选中领袖后命令栏的“兼任专家”按钮。</BLAP_SettingsNote>
   <BLAP_EmulationWorkReason>兼任：{0}（职位限制）</BLAP_EmulationWorkReason>
 </LanguageData>

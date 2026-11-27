@@ -47,14 +47,16 @@ namespace BLAP
     {
         private static readonly HashSet<string> LoggedApplications = new HashSet<string>();
 
+        internal static void ClearLogCache() => LoggedApplications.Clear();
+
         public static void Postfix(StatWorker __instance, StatRequest req, ref float __result)
         {
             var pawn = req.Thing as Pawn;
             if (pawn == null) return;
-            var statDef = BLAPStatAccess.StatOf(__instance);
-            if (statDef == null) return;
             var emulated = RoleHelper.EmulatedRole(pawn);
             if (emulated?.def?.roleEffects == null) return;
+            var statDef = BLAPStatAccess.StatOf(__instance);
+            if (statDef == null) return;
             bool changed = false;
             foreach (var effect in emulated.def.roleEffects)
             {
@@ -69,7 +71,8 @@ namespace BLAP
                     changed = true;
                 }
             }
-            if (changed && LoggedApplications.Add($"{pawn.thingIDNumber}:{statDef.defName}"))
+            if (changed && BetterLeaderAndPreacherMod.DebugLoggingEnabled &&
+                LoggedApplications.Add($"{pawn.thingIDNumber}:{statDef.defName}"))
             {
                 Log.Message($"[BetterLeaderAndPreacher] 兼任属性生效：{pawn.LabelShortCap} 的 {statDef.defName} 应用后未终值 = {__result}");
             }
@@ -148,6 +151,33 @@ namespace BLAP
 
         public static bool IsBroken(Ability a) => a == null || a.def == null;
 
+        internal static void ClearCache() => AbilityCache.Clear();
+
+        internal static void InvalidatePawn(Pawn pawn)
+        {
+            if (pawn != null) AbilityCache.Remove(pawn.thingIDNumber);
+        }
+
+        private static bool HasBroken(List<Ability> list)
+        {
+            if (list == null) return false;
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (IsBroken(list[i])) return true;
+            }
+            return false;
+        }
+
+        private static bool ContainsAbilityDef(List<Ability> list, AbilityDef def)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                var a = list[i];
+                if (a != null && a.def == def) return true;
+            }
+            return false;
+        }
+
         public static void Postfix(Pawn_AbilityTracker __instance, ref List<Ability> __result)
         {
             try
@@ -157,10 +187,17 @@ namespace BLAP
 
                 // 从 tracker 内部列表清除坏条目，其他消费方（AbilityTick 等）不再踩雷
                 var abilities = AbilitiesField(__instance);
-                if (abilities != null && abilities.Any(IsBroken))
+                if (HasBroken(abilities))
                     abilities.RemoveAll(IsBroken);
-                if (__result.Any(IsBroken))
+                if (HasBroken(__result))
                     __result.RemoveAll(IsBroken);
+
+                // 99% 非兼任 pawn 直接 O(1) 短路返回
+                if (!RoleHelper.IsTrackedEmulatingPawn(pawn))
+                {
+                    if (AbilityCache.Count > 0) AbilityCache.Remove(pawn.thingIDNumber);
+                    return;
+                }
 
                 CleanupIfRoleLost(pawn);
                 var emulated = RoleHelper.EmulatedRole(pawn);
@@ -180,14 +217,17 @@ namespace BLAP
                         // 原版 getter 的 requiredMemes 过滤只针对血红(hediff)授予的能力，不适用于兼任
                         fresh[def] = AbilityUtility.MakeAbility(def, pawn, emulated);
                     }
-                    Log.Message($"[BetterLeaderAndPreacher] 兼任能力构建：{emulated.def.defName} 授予 " +
-                                $"{fresh.Count} 项（{string.Join(", ", fresh.Keys.Select(d => d.defName))}）");
+                    if (BetterLeaderAndPreacherMod.DebugLoggingEnabled)
+                    {
+                        Log.Message($"[BetterLeaderAndPreacher] 兼任能力构建：{emulated.def.defName} 授予 " +
+                                    $"{fresh.Count} 项（{string.Join(", ", fresh.Keys.Select(d => d.defName))}）");
+                    }
                     cached = new KeyValuePair<string, Dictionary<AbilityDef, Ability>>(emulated.def.defName, fresh);
                     AbilityCache[pawn.thingIDNumber] = cached;
                 }
                 foreach (var ability in cached.Value.Values)
                 {
-                    if (__result.Any(a => !IsBroken(a) && a.def == ability.def)) continue;
+                    if (ContainsAbilityDef(__result, ability.def)) continue;
                     __result.Add(ability);
                 }
             }
@@ -204,16 +244,19 @@ namespace BLAP
             if (marker != null && !RoleHelper.HoldsLeader(pawn))
             {
                 pawn.health.RemoveHediff(marker);
+                RoleHelper.UnregisterEmulatingPawn(pawn);
                 AbilityCache.Remove(pawn.thingIDNumber);
                 pawn.abilities.Notify_TemporaryAbilitiesChanged();
             }
         }
     }
 
-    /// <summary>兼任职位限制（工作禁用+武器限制）的公共判定（可配置，默认开启）。带一次性调试日志。</summary>
+    /// <summary>兼任职位限制（工作禁用+武器限制）的公共判定（可配置，默认开启）。仅在开启调试日志时输出去重记录。</summary>
     internal static class EmulationWorkBlocker
     {
         private static readonly HashSet<string> LoggedDecisions = new HashSet<string>();
+
+        internal static void ClearLogCache() => LoggedDecisions.Clear();
 
         public static bool Enabled =>
             BetterLeaderAndPreacherMod.Settings != null &&
@@ -225,8 +268,9 @@ namespace BLAP
             var emulated = settingOn ? RoleHelper.EmulatedRole(pawn) : null;
             WorkTags roleTags = emulated?.def.roleDisabledWorkTags ?? WorkTags.None;
             bool result = settingOn && emulated != null && (roleTags & tags) != 0;
-            // 调试：每个 (pawn, tags) 组合只打一次，避免刷屏
-            if (LoggedDecisions.Add($"{pawn?.thingIDNumber}:{tags}"))
+            // 调试：仅在打开调试日志开关时记录，每个 (pawn, tags) 组合只打一次
+            if (BetterLeaderAndPreacherMod.DebugLoggingEnabled &&
+                LoggedDecisions.Add($"{pawn?.thingIDNumber}:{tags}"))
             {
                 // 注意：pawn 生成中途也会走到本判定，此时 LabelShortCap 会在半初始化的
                 // pawn 上炸（连带其他 mod 的标签补丁），日志只用安全字段
@@ -302,8 +346,27 @@ namespace BLAP
         public static void Postfix(Pawn __instance, List<WorkTypeDef> wts, ref bool __result)
         {
             if (__result || wts == null) return;
-            foreach (var w in wts)
+            if (!BetterLeaderAndPreacherMod.DebugLoggingEnabled)
             {
+                if (!EmulationWorkBlocker.Enabled) return;
+                var emulated = RoleHelper.EmulatedRole(__instance);
+                if (emulated == null) return;
+                var roleTags = emulated.def.roleDisabledWorkTags;
+                if (roleTags == WorkTags.None) return;
+                for (int i = 0; i < wts.Count; i++)
+                {
+                    var w = wts[i];
+                    if (w != null && (roleTags & w.workTags) != 0)
+                    {
+                        __result = true;
+                        return;
+                    }
+                }
+                return;
+            }
+            for (int i = 0; i < wts.Count; i++)
+            {
+                var w = wts[i];
                 if (w != null && EmulationWorkBlocker.Blocks(__instance, w.workTags))
                 {
                     __result = true;
@@ -364,6 +427,8 @@ namespace BLAP
             if (marker != null && !RoleHelper.HoldsLeader(p))
             {
                 p.health.RemoveHediff(marker);
+                RoleHelper.UnregisterEmulatingPawn(p);
+                Patch_EmulationAbilities.InvalidatePawn(p);
                 p.abilities.Notify_TemporaryAbilitiesChanged();
             }
         }

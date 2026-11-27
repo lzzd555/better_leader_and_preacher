@@ -10,9 +10,13 @@ namespace BLAP
         /// <summary>兼任是否继承被兼任职位的工作禁用（roleDisabledWorkTags）。</summary>
         public bool emulationInheritsDisabledWork = true;
 
+        /// <summary>是否输出高频/诊断调试日志（默认关闭）。</summary>
+        public bool enableDebugLogging = false;
+
         public override void ExposeData()
         {
             Scribe_Values.Look(ref emulationInheritsDisabledWork, "BLAP_emulationInheritsDisabledWork", true);
+            Scribe_Values.Look(ref enableDebugLogging, "BLAP_enableDebugLogging", false);
             base.ExposeData();
         }
     }
@@ -29,6 +33,9 @@ namespace BLAP
             list.CheckboxLabeled("BLAP_SettingsInheritDisabledWork".Translate(),
                 ref Settings.emulationInheritsDisabledWork,
                 "BLAP_SettingsInheritDisabledWorkTip".Translate());
+            list.CheckboxLabeled("BLAP_SettingsDebugLogging".Translate(),
+                ref Settings.enableDebugLogging,
+                "BLAP_SettingsDebugLoggingTip".Translate());
             list.Gap(12f);
             list.Label("BLAP_SettingsNote".Translate());
             list.End();

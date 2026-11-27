@@ -58,11 +58,27 @@ namespace BLAP
             }
         }
 
+        public override void PostAdd(DamageInfo? dinfo)
+        {
+            base.PostAdd(dinfo);
+            if (!EmulatedRoleDef.NullOrEmpty())
+                RoleHelper.RegisterEmulatingPawn(pawn);
+        }
+
+        public override void PostRemoved()
+        {
+            base.PostRemoved();
+            RoleHelper.UnregisterEmulatingPawn(pawn);
+            Patch_EmulationAbilities.InvalidatePawn(pawn);
+        }
+
         public override void ExposeData()
         {
             base.ExposeData();
             Scribe_Values.Look(ref EmulatedRoleDef, "BLAP_emulatedRoleDef");
             Scribe_Values.Look(ref lastSetTick, "BLAP_lastSetTick", -999999);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && !EmulatedRoleDef.NullOrEmpty())
+                RoleHelper.RegisterEmulatingPawn(pawn);
         }
     }
 }
